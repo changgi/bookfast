@@ -36,13 +36,17 @@ export async function getWallet(userId: string): Promise<Wallet | null> {
   return walletFromRow(data as Partial<WalletRow> | null);
 }
 
-/** Book ids already unlocked by this user (coins or pass). */
+/** Book ids unlocked with coins (or free/promo). Pass unlocks expire with the pass. */
 export async function getUnlockedBookIds(userId: string): Promise<string[]> {
   if (!isSupabaseAdminConfigured()) return [];
   const admin = getSupabaseAdminClient();
   if (!admin) return [];
 
-  const { data, error } = await admin.from("book_unlocks").select("book_id").eq("user_id", userId);
+  const { data, error } = await admin
+    .from("book_unlocks")
+    .select("book_id")
+    .eq("user_id", userId)
+    .in("unlocked_via", ["coins", "free", "promo"]);
 
   if (error) {
     console.warn("[wallet] unlock read failed:", error.message);
