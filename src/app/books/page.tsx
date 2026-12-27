@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BookCard } from "@/components/book-card";
 import { SearchIcon } from "@/components/icons";
-import { booksByCategory, categories, rankedBooks, searchBooks } from "@/lib/catalog";
+import { booksByCategory, catalogStats, categories, rankedBooks, searchBooks } from "@/lib/catalog";
 import { getViewer } from "@/lib/server/viewer";
+
+const stats = catalogStats();
 
 export const metadata: Metadata = {
   title: "책장",
-  description: "송창기의 저서 12종 20판 — 분야별로 찾고, 미리보기 PDF로 먼저 읽어 보세요.",
+  description: `송창기의 저서 ${stats.books}종 ${stats.editions}판 — 분야별로 찾고, 목차와 미리보기 PDF로 먼저 읽어 보세요.`,
 };
 
 export default async function BooksPage({
@@ -33,7 +35,7 @@ export default async function BooksPage({
           {activeCat ? activeCat.label : "송창기의 저서"}
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-paper-dim">
-          최신작부터 순서대로 놓았습니다. 표지를 누르면 본문 맛보기·판본·다운로드를 볼 수 있어요. 모든 책의 첫 10쪽은
+          최신작부터 순서대로 놓았습니다. 표지를 누르면 목차·본문 맛보기·판본·다운로드를 볼 수 있어요. 모든 책의 첫 10쪽은
           미리보기 PDF로 무료입니다.
         </p>
       </header>

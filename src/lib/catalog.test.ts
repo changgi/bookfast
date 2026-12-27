@@ -22,24 +22,30 @@ import {
 const ROOT = process.cwd();
 
 describe("catalog", () => {
-  it("has 12 works / 20 editions with unique ids", () => {
-    expect(BOOKS.length).toBe(12);
-    expect(new Set(BOOKS.map((b) => b.id)).size).toBe(12);
-    expect(BOOKS.flatMap((b) => b.editions).length).toBe(20);
-    expect(catalogStats()).toMatchObject({ books: 12, editions: 20, languages: 2 });
+  it("has 16 works / 28 editions with unique ids", () => {
+    expect(BOOKS.length).toBe(16);
+    expect(new Set(BOOKS.map((b) => b.id)).size).toBe(16);
+    expect(BOOKS.flatMap((b) => b.editions).length).toBe(28);
+    expect(catalogStats()).toMatchObject({ books: 16, editions: 28, languages: 2 });
     expect(catalogStats().pages).toBeGreaterThan(2000);
   });
 
-  it("every work has a Korean edition; 8 works also have English", () => {
+  it("every work has a Korean edition; 12 works also have English", () => {
     for (const b of BOOKS) expect(b.editions.some((e) => e.lang === "ko")).toBe(true);
-    expect(BOOKS.filter((b) => b.editions.some((e) => e.lang === "en")).length).toBe(8);
+    expect(BOOKS.filter((b) => b.editions.some((e) => e.lang === "en")).length).toBe(12);
   });
 
-  it("ids and numbers are unique and shelf order is 01..12", () => {
+  it("ids and numbers are unique; shelf is newest first (13–16, then 01–12)", () => {
     const ranked = rankedBooks();
-    expect(ranked.map((b) => b.no)).toEqual(Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0")));
-    expect(new Set(ranked.map((b) => b.id)).size).toBe(12);
-    expect(featuredBook().id).toBe("01-aim-mv-production");
+    expect(ranked.map((b) => b.no)).toEqual([
+      "13",
+      "14",
+      "15",
+      "16",
+      ...Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0")),
+    ]);
+    expect(new Set(ranked.map((b) => b.id)).size).toBe(16);
+    expect(featuredBook().id).toBe("13-shipfast-4-platforms");
   });
 
   it("every book costs COIN_PRICE (50) and is locked by default", () => {
@@ -65,6 +71,9 @@ describe("catalog", () => {
         expect(e.epub.bytes).toBeLessThan(4_500_000);
         expect(e.pdf.bytes).toBeLessThan(4_500_000);
         expect(e.excerpt.length).toBeGreaterThan(80);
+        expect(e.sample.length).toBeGreaterThan(80);
+        expect(e.toc.length).toBeGreaterThan(3);
+        expect(e.toc.every((t) => t.trim().length > 0)).toBe(true);
       }
     }
   });
@@ -88,12 +97,21 @@ describe("catalog", () => {
     expect(fs.existsSync(path.join(ROOT, "private-books"))).toBe(true);
   });
 
+  it("every book has a 1200×630 OG image and the site default og.jpg exists", () => {
+    expect(fs.existsSync(path.join(ROOT, "public", "og.jpg"))).toBe(true);
+    for (const b of BOOKS) {
+      expect(fs.statSync(path.join(ROOT, "public", "og", "books", `${b.id}.jpg`)).size).toBeGreaterThan(20_000);
+    }
+  });
+
   it("categories cover all books with 6 groups", () => {
     const cats = categories();
     expect(cats.length).toBe(6);
-    expect(cats.reduce((n, c) => n + c.count, 0)).toBe(12);
+    expect(cats.reduce((n, c) => n + c.count, 0)).toBe(16);
     expect(booksByCategory("benchmark").length).toBe(3);
     expect(booksByCategory("literature").length).toBe(2);
+    expect(booksByCategory("ai-cloud").length).toBe(4);
+    expect(booksByCategory("dev").length).toBe(4);
   });
 
   it("lookup helpers", () => {
@@ -105,7 +123,9 @@ describe("catalog", () => {
     expect(relatedBooks(getBook("02-shipfast-3way")!)[0].category).toBe("benchmark");
     expect(searchBooks("Rust").length).toBeGreaterThan(0);
     expect(searchBooks("압화").length).toBeGreaterThan(0);
-    expect(searchBooks("").length).toBe(12);
+    expect(getBook("15-ai-media-studio-602")?.title).toContain("602곡");
+    expect(searchBooks("에이전트").length).toBeGreaterThan(0);
+    expect(searchBooks("").length).toBe(16);
     expect(searchBooks("zzzz-no-match")).toEqual([]);
   });
 

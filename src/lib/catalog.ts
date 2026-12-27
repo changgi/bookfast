@@ -17,6 +17,10 @@ export type Edition = {
   previewBytes: number;
   previewPages: number;
   excerpt: string;
+  /** Opening of Chapter 1 for the free sample section on the book page. */
+  sample: string;
+  /** Top-level table of contents (chapter titles) from the EPUB 3 nav. */
+  toc: string[];
 };
 
 export type Book = {
@@ -62,9 +66,11 @@ export function getBook(id: string): Book | undefined {
   return bookById.get(id);
 }
 
-/** Shelf order — newest / editorial order (no 01 → 12). */
+/** Shelf order — newest first (publishedAt desc), then catalogue number. */
 export function rankedBooks(): Book[] {
-  return [...BOOKS].sort((a, b) => a.no.localeCompare(b.no));
+  return [...BOOKS].sort(
+    (a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.no.localeCompare(b.no),
+  );
 }
 
 export function featuredBook(): Book {

@@ -25,13 +25,24 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const book = getBook(id);
   if (!book) return { title: "책을 찾을 수 없어요" };
+  const desc = book.description.slice(0, 150);
+  const ogImage = `/og/books/${book.id}.jpg`;
   return {
     title: `${book.title} — ${book.subtitle}`,
-    description: book.description.slice(0, 150),
+    description: desc,
+    alternates: { canonical: `/books/${book.id}` },
     openGraph: {
       title: `${book.title} — 송창기`,
-      description: book.description.slice(0, 150),
-      images: [book.cover],
+      description: desc,
+      url: `/books/${book.id}`,
+      type: "article",
+      images: [{ url: ogImage, width: 1200, height: 630, alt: `${book.title} — ${book.subtitle}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${book.title} — 송창기`,
+      description: desc,
+      images: [ogImage],
     },
   };
 }
@@ -48,6 +59,7 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
   const bookmarks = viewer.userId ? await getBookmarks(viewer.userId) : [];
   const bookmarked = bookmarks.some((b) => b.book_id === book.id);
   const koEdition = book.editions.find((e) => e.lang === "ko") ?? book.editions[0];
+  const enEdition = book.editions.find((e) => e.lang === "en");
 
   return (
     <div className="space-y-14 py-2">
@@ -223,16 +235,60 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
         </div>
       </section>
 
-      {/* Excerpt */}
+      {/* Table of contents */}
+      <section aria-labelledby="toc-heading">
+        <p className="label text-amber">목차</p>
+        <h2 id="toc-heading" className="mt-1 mb-4 font-display text-2xl font-bold">
+          이 책의 차례
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {book.editions.map((e) => (
+            <div key={e.lang} className="card p-5 sm:p-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="chip border-amber/30 bg-amber/[0.08] text-amber">{e.label} 목차</span>
+                <span className="text-xs text-paper-muted">
+                  {e.toc.length}개 절 · {formatPages(e.pages)} · {e.format}
+                </span>
+              </div>
+              <ol className="mt-4 space-y-2.5">
+                {e.toc.map((t, i) => (
+                  <li key={`${e.lang}-${i}`} className="flex gap-3 text-[13.5px] leading-relaxed text-paper-dim">
+                    <span className="w-5 shrink-0 pt-0.5 text-right font-mono text-[11px] text-amber/80">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="min-w-0">{t}</span>
+                  </li>
+                ))}
+              </ol>
+              <a
+                href={e.preview}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber hover:text-amber-soft"
+              >
+                <EyeIcon className="h-3.5 w-3.5" /> {e.label} 미리보기 PDF ({e.previewPages}쪽) 무료로 보기
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Excerpt + sample chapter */}
       <section aria-labelledby="excerpt-heading" className="card p-6 sm:p-8">
         <p className="label text-amber">본문 맛보기</p>
-        <h2 id="excerpt-heading" className="mt-1 mb-4 font-display text-2xl font-bold">
-          {book.title} — 첫 문단
+        <h2 id="excerpt-heading" className="mt-1 mb-2 font-display text-2xl font-bold">
+          첫 문단
         </h2>
-        <blockquote className="border-l-2 border-amber/50 pl-4 font-display text-[16px] leading-[1.85] text-paper-dim">
-          {koEdition.excerpt}
-        </blockquote>
-        <p className="mt-4 text-xs text-paper-muted">
+        <p className="text-[15px] leading-[1.9] text-paper-dim">{koEdition.excerpt}</p>
+        {koEdition.sample && koEdition.sample !== koEdition.excerpt ? (
+          <>
+            <h3 className="mt-7 font-display text-xl font-bold text-paper">1장 도입부</h3>
+            <blockquote className="mt-2 border-l-2 border-amber/50 pl-4 font-display text-[16px] leading-[1.9] text-paper-dim">
+              {koEdition.sample}
+            </blockquote>
+          </>
+        ) : null}
+        <p className="mt-5 text-xs leading-relaxed text-paper-muted">
           본문에서 옮긴 발췌입니다. 이어지는 내용은{" "}
           <a
             href={koEdition.preview}
@@ -240,8 +296,21 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
             rel="noreferrer"
             className="font-semibold text-amber underline underline-offset-2"
           >
-            미리보기 PDF ({koEdition.previewPages}쪽)
+            국문 미리보기 PDF ({koEdition.previewPages}쪽)
           </a>
+          {enEdition ? (
+            <>
+              {" "}또는{" "}
+              <a
+                href={enEdition.preview}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-amber underline underline-offset-2"
+              >
+                English preview PDF ({enEdition.previewPages} pages)
+              </a>
+            </>
+          ) : null}
           에서 무료로 읽을 수 있어요.
         </p>
       </section>

@@ -104,7 +104,7 @@ export default async function HomePage() {
               송창기의 저서 {stats.books}종
             </h2>
             <p className="mt-2 text-sm text-paper-dim">
-              최신작부터 순서대로. 표지를 누르면 본문 맛보기·판본·다운로드를 볼 수 있어요.
+              최신작부터 순서대로. 표지를 누르면 목차·본문 맛보기·판본·다운로드를 볼 수 있어요.
             </p>
           </div>
           <Link href="/books" className="shrink-0 text-sm font-semibold text-amber hover:text-amber-soft">
