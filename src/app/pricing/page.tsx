@@ -8,10 +8,11 @@ import { COIN_PACKS, DEFAULT_UNLOCK_COST, PASS_PLANS, booksPerPack } from "@/lib
 import { totalCoins } from "@/lib/server/access";
 import { getViewer } from "@/lib/server/viewer";
 
+const SITE_STATS = catalogStats();
+
 export const metadata: Metadata = {
   title: "요금제",
-  description:
-    "BookFast 요금제 — 권당 50코인으로 잠금 해제하거나 30일·365일 무제한 패스로 송창기의 저서 12종 20판을 내려받으세요.",
+  description: `BookFast 요금제 — 권당 50코인으로 잠금 해제하거나 30일·365일 무제한 패스로 송창기의 저서 ${SITE_STATS.books}종 ${SITE_STATS.editions}판을 내려받으세요.`,
 };
 
 export default async function PricingPage() {

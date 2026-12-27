@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/icons";
+import { catalogStats } from "@/lib/catalog";
 import { site } from "@/lib/site";
+
+const stats = catalogStats();
 
 export function SiteFooter() {
   return (
@@ -12,7 +15,7 @@ export function SiteFooter() {
             <span className="font-display text-lg font-bold text-paper">BookFast</span>
           </div>
           <p className="mt-3 max-w-xs text-xs leading-relaxed text-paper-muted">
-            {site.author}이 쓴 12종 20판의 저서를 미리보기와 코인 라이선스로 제공합니다. EPUB · PDF 전자책.
+            {site.author}이 쓴 {stats.books}종 {stats.editions}판의 저서를 미리보기와 코인 라이선스로 제공합니다. EPUB · PDF 전자책.
           </p>
         </div>
         <div>
