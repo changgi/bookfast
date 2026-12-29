@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "updated": "2026-12-29",
+  "note": "문서에 적힌 수치의 '지금 값'과 '지난 값'. 지난 값이 현재 주장으로 남아 있으면 scripts/verify_doc_sync.py 가 잡는다. 값은 README.md 와 저장소 실물(src/data/catalog.json · private-books · supabase/migrations · 시험 파일)에서 다시 잰 것만 적는다(2026-12-29).",
+  "scan": [
+    "README.md"
+  ],
+  "history_window_lines": 6,
+  "history_markers": [
+    "\\b20\\d{2}-\\d{2}-\\d{2}\\b",
+    "\\b[0-9a-f]{7,40}\\b"
+  ],
+  "keep_marker": "doc-sync:keep",
+  "exempt_files": {},
+  "history_files": {},
+  "facts": [
+    {
+      "id": "books-count",
+      "project": "bookfast",
+      "label": "저서 수 (src/data/catalog.json books)",
+      "value": "16",
+      "as_of": "2026-12-29",
+      "source": "README 「저서 **16종 28판**(국문 16 · 영문 12)」 · 「책장 16종」 ↔ catalog.json books 길이 16",
+      "stale": [
+        "12종 20판",
+        "13종 22판",
+        "14종 24판"
+      ],
+      "severity": "fail",
+      "why": "저서를 더하거나 빼면서 README 의 종 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "json_len",
+        "path": "src/data/catalog.json",
+        "field": "books"
+      }
+    },
+    {
+      "id": "editions-count",
+      "project": "bookfast",
+      "label": "전체 판본 수 (books[].editions 합)",
+      "value": "28",
+      "as_of": "2026-12-29",
+      "source": "README 「저서 **16종 28판**」 · 「16종 28판」 ↔ catalog.json books[].editions 합 = 28",
+      "stale": [
+        "20판",
+        "24판",
+        "26판",
+        "30판"
+      ],
+      "severity": "fail",
+      "why": "판본을 더하거나 빼면서 README 의 판 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "{py} -c \"import json;print(sum(len(b['editions']) for b in json.load(open('src/data/catalog.json'))['books']))\""
+      }
+    },
+    {
+      "id": "korean-editions",
+      "project": "bookfast",
+      "label": "국문 판본 수 (editions[lang=ko])",
+      "value": "16",
+      "as_of": "2026-12-29",
+      "source": "README 「국문 16 · 영문 12」 · 「국문 16 + 영문 12」 ↔ catalog.json editions 중 lang = ko 16개",
+      "stale": [
+        "국문 12",
+        "국문 14"
+      ],
+      "severity": "fail",
+      "why": "국문 판본을 더하거나 빼면서 README 의 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "{py} -c \"import json;print(sum(1 for b in json.load(open('src/data/catalog.json'))['books'] for e in b['editions'] if e['lang']=='ko'))\""
+      }
+    },
+    {
+      "id": "english-editions",
+      "project": "bookfast",
+      "label": "영문 판본 수 (editions[lang=en])",
+      "value": "12",
+      "as_of": "2026-12-29",
+      "source": "README 「국문 16 · 영문 12」 · 「영문 판본 책이 12종 포함됨」 ↔ catalog.json editions 중 lang = en 12개",
+      "stale": [
+        "영문 8",
+        "영문 10"
+      ],
+      "severity": "fail",
+      "why": "영문 판본을 더하거나 빼면서 README 의 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "{py} -c \"import json;print(sum(1 for b in json.load(open('src/data/catalog.json'))['books'] for e in b['editions'] if e['lang']=='en'))\""
+      }
+    },
+    {
+      "id": "pages-total",
+      "project": "bookfast",
+      "label": "전체 쪽수 (editions[].pages 합)",
+      "value": "2,751",
+      "as_of": "2026-12-29",
+      "source": "README 「EPUB 3 + PDF(내지) · 2,751쪽」 ↔ catalog.json editions[].pages 합 = 2751",
+      "stale": [
+        "2,038쪽",
+        "2,400쪽",
+        "2,500쪽"
+      ],
+      "severity": "fail",
+      "why": "책을 더하거나 빼면서 README 의 쪽수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "{py} -c \"import json;print(sum(e['pages'] for b in json.load(open('src/data/catalog.json'))['books'] for e in b['editions']))\""
+      }
+    },
+    {
+      "id": "coin-price",
+      "project": "bookfast",
+      "label": "권당 잠금 해제 코인 (catalog.json coinPrice)",
+      "value": "50",
+      "as_of": "2026-12-29",
+      "source": "README 「코인 잠금 해제(권당 50코인)」 · 「권당 **50코인**」 ↔ catalog.json coinPrice = 50",
+      "stale": [
+        "40코인",
+        "60코인"
+      ],
+      "severity": "fail",
+      "why": "잠금 해제 단가를 바꾸면서 README 의 코인 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "json_value",
+        "path": "src/data/catalog.json",
+        "field": "coinPrice"
+      }
+    },
+    {
+      "id": "preview-pages",
+      "project": "bookfast",
+      "label": "무료 미리보기 쪽수 (catalog.json previewPages)",
+      "value": "10",
+      "as_of": "2026-12-29",
+      "source": "README 「무료 미리보기(첫 10쪽 PDF)」 · 「모든 판본 첫 **10쪽** 미리보기 PDF」 ↔ catalog.json previewPages = 10",
+      "stale": [
+        "첫 8쪽",
+        "첫 12쪽"
+      ],
+      "severity": "fail",
+      "why": "미리보기 쪽수를 바꾸면서 README 의 쪽수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "json_value",
+        "path": "src/data/catalog.json",
+        "field": "previewPages"
+      }
+    },
+    {
+      "id": "vitest-tests",
+      "project": "bookfast",
+      "label": "Vitest 시험 수 (src/**/*.test.ts — npm test)",
+      "value": "43",
+      "as_of": "2026-12-29",
+      "source": "README 「npm test # vitest 43 tests」 ↔ npm test → Test Files 8 passed · Tests 43 passed (0 failed)",
+      "stale": [
+        "40 tests",
+        "42 tests",
+        "44 tests"
+      ],
+      "severity": "fail",
+      "why": "시험을 더하거나 빼면서 README 의 vitest 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "{py} -c \"import pathlib;print(sum(1 for p in pathlib.Path('src').rglob('*.test.ts') for l in p.read_text(encoding='utf-8').splitlines() if l.strip().startswith('it(')))\""
+      }
+    },
+    {
+      "id": "migrations",
+      "project": "bookfast",
+      "label": "Supabase 마이그레이션 수 (supabase/migrations/*.sql)",
+      "value": "1",
+      "as_of": "2026-12-29",
+      "source": "README 「supabase/migrations/0001_book_init.sql」 ↔ supabase/migrations/*.sql = 1개",
+      "stale": [
+        "0001~0002",
+        "2 migrations"
+      ],
+      "severity": "fail",
+      "why": "마이그레이션을 더하거나 빼면서 README 의 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "file_count",
+        "path": "supabase/migrations/*.sql"
+      }
+    },
+    {
+      "id": "plans",
+      "project": "bookfast",
+      "label": "Polar 상품 수 (src/lib/plans.ts PRODUCT_KINDS)",
+      "value": "5",
+      "as_of": "2026-12-29",
+      "source": "README 「Polar 체크아웃 생성 (상품 5종)」 · 「plans.ts 상품 5종 정의」 ↔ PRODUCT_KINDS = coins_100 · coins_300 · coins_700 · pass_30d · pass_365d = 5",
+      "stale": [
+        "상품 4종",
+        "상품 6종"
+      ],
+      "severity": "fail",
+      "why": "상품을 더하거나 빼면서 README 의 상품 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "{py} -c \"import pathlib;t=pathlib.Path('src/lib/plans.ts').read_text(encoding='utf-8');b=t.split('export const PRODUCT_KINDS = [')[1].split('] as const;')[0];print(len([x for x in b.split(',') if x.strip()]))\""
+      }
+    },
+    {
+      "id": "private-book-files",
+      "project": "bookfast",
+      "label": "전체본 파일 수 (private-books/* — 라우트 번들에 포함되는 EPUB·PDF)",
+      "value": "56",
+      "as_of": "2026-12-29",
+      "source": "README 「route.js.nft.json 에 56파일」 ↔ private-books/* = 56개 (28판본 × EPUB·PDF 2형식)",
+      "stale": [
+        "40파일",
+        "48파일"
+      ],
+      "severity": "fail",
+      "why": "책을 더하거나 빼면서 README 의 전체본 파일 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "file_count",
+        "path": "private-books/*"
+      }
+    }
+  ]
+}

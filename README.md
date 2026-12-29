@@ -1,6 +1,6 @@
 # BookFast — 송창기 저서 · 전자책 스토어
 
-송창기(Changgi Song)가 쓴 저서 **12종 20판**(국문 12 · 영문 8)을 **무료 미리보기(첫 10쪽 PDF) → 코인 잠금 해제(권당 50코인) / 무제한 패스(30일·365일)** 구조로 판매하는 전자책 스토어. ShipFast 스택(Next.js 16 · Supabase · Polar.sh · Vercel)을 따릅니다.
+송창기(Changgi Song)가 쓴 저서 **16종 28판**(국문 16 · 영문 12)을 **무료 미리보기(첫 10쪽 PDF) → 코인 잠금 해제(권당 50코인) / 무제한 패스(30일·365일)** 구조로 판매하는 전자책 스토어. ShipFast 스택(Next.js 16 · Supabase · Polar.sh · Vercel)을 따릅니다.
 
 - 라이브: **https://bookfast.archives.ai.kr**
 - 기본 도메인: `https://bookfast-*.vercel.app`
@@ -10,7 +10,7 @@
 
 | 구분 | 내용 |
 | --- | --- |
-| 콘텐츠 | 저서 **12종 20판**(국문 12 + 영문 8) — EPUB 3 + PDF(내지) · 2,038쪽 · 커버 480×768 JPEG |
+| 콘텐츠 | 저서 **16종 28판**(국문 16 + 영문 12) — EPUB 3 + PDF(내지) · 2,751쪽 · 커버 480×768 JPEG |
 | 미리보기 | 모든 판본 첫 **10쪽** 미리보기 PDF 무료(로그인 불필요) + 본문 첫 문단 발췌 |
 | 잠금 해제 | 권당 **50코인** — 보너스 코인 먼저, 그다음 유료 코인 차감. 잠금 해제 시 그 책의 모든 판본(국문·영문) EPUB·PDF 다운로드(개인 소장 라이선스) |
 | 무제한 패스 | 30일 $9.99 · 365일 $49.99 — 기간 내 전 책 EPUB·PDF 다운로드 |
@@ -18,14 +18,14 @@
 | 계정 | Supabase Auth — 매직 링크 + Google OAuth (`/login` → `/auth/callback`) |
 | 내 서재 | 코인 지갑(유료/보너스), 패스 만료, 잠금 해제한 책(바로 다운로드), 최근 다운로드 기록, 찜한 책 |
 | 찜하기 | 책 상세의 「찜하기」 → `book_bookmarks` (RLS 소유자 CRUD) |
-| 영문 | (예정) — 현재 UI는 한국어, 영문 판본 책이 8종 포함됨 |
+| 영문 | (예정) — 현재 UI는 한국어, 영문 판본 책이 12종 포함됨 |
 
 ## 아키텍처
 
 ```
 src/
   app/
-    page.tsx                   홈 — 에디터 픽 히어로 · 현황 · 책장 12종 · 분야 · 무료 맛보기 · 이용 방법
+    page.tsx                   홈 — 에디터 픽 히어로 · 현황 · 책장 16종 · 분야 · 무료 맛보기 · 이용 방법
     books/page.tsx             책장 — 분야 필터 · 검색
     books/[id]/page.tsx        책 상세 — 판본별 미리보기/다운로드 · 잠금 해제 · 본문 맛보기 · 주제어 · 관련 책
     pricing/page.tsx           요금제 — 패스 2종 · 코인 팩 3종 · FAQ
@@ -40,7 +40,7 @@ src/
       health                   {status, service, supabase, admin, polar, webhook}
   components/                  BookCard · BookBadge · BookmarkButton · UnlockButton · CheckoutButton · LoginForm …
   lib/
-    catalog.ts                 src/data/catalog.json(12종 20판) 타입 접근
+    catalog.ts                 src/data/catalog.json(16종 28판) 타입 접근
     plans.ts                   상품 5종 정의 · Polar 상품 ID env 매핑
     entitlement.ts             접근 판정(free/pass/unlocked/locked)
     server/                    supabase(SSR/admin) · polar(서명·체크아웃) · polar-grants(웹훅 처리) · wallet · viewer · books
@@ -52,7 +52,7 @@ supabase/migrations/0001_book_init.sql   book_ 접두 테이블·RLS·RPC
 
 ### 전자책 잠금 설계
 
-- 전체본은 `public/`이 **아니라** `private-books/`에 두고, `next.config.ts`의 `outputFileTracingIncludes`로 `/api/download/[id]` 라우트 번들에만 포함한다(검증: `.next/server/app/api/download/[id]/route.js.nft.json`에 40파일).
+- 전체본은 `public/`이 **아니라** `private-books/`에 두고, `next.config.ts`의 `outputFileTracingIncludes`로 `/api/download/[id]` 라우트 번들에만 포함한다(검증: `.next/server/app/api/download/[id]/route.js.nft.json`에 56파일).
 - `/api/download/[id]?lang=ko&format=epub|pdf`는 요청마다 세션 쿠키로 자격을 판정한다: 비로그인 401 → 미잠금 402 → 통과 시 attachment(한글 파일명, RFC 5987) + `book_log_download`.
 - 미리보기(`public/previews/<id>-<lang>-sample.pdf`)는 누구나 열 수 있는 첫 10쪽 PDF다.
 - 각 파일은 4.5 MB(Vercel 서버리스 응답 상한) 아래로 압축돼 있다 — PDF는 이미지 72 dpi·JPEG q65 리라이트(PyMuPDF), EPUB은 이미지 JPEG q72·최대 1100px 재압축(epubcheck 0/0/0/0).
@@ -69,8 +69,15 @@ supabase/migrations/0001_book_init.sql   book_ 접두 테이블·RLS·RPC
 npm install
 cp .env.example .env.local   # 값 채우기 (커밋 금지)
 npm run dev                  # http://localhost:3000
-npm test                     # vitest 40 tests
+npm test                     # vitest 43 tests
 npm run typecheck && npm run lint && npm run build
 ```
 
 콘텐츠 파이프라인: `../_work/prep_content.py` (원본 책 패키지 → 커버·압축 EPUB/PDF·미리보기·catalog.json).
+
+## 게이트 (자기시험 · 문서 수치)
+
+`.github/workflows/ci.yml` — push·PR `main` 마다 lint·typecheck·test·build 뒤 두 게이트 단계를 돌립니다(Node 22 · Python 3.12).
+
+- 게이트 자기시험 — `python3 scripts/gate_selftest.py`: 코드에 결함을 넣어 `npm test`(vitest 8파일 43검사)가 실제로 0이 아닌 코드로 멈추는지 6케이스(깨끗한 상태 + Polar 체크아웃 URL 허용 목록 제거 · 권당 코인 단가 변경 · 미리보기 쪽수 변경 · 패스 자격 판정 제거 · Polar 웹훅 재전송 창 제거)
+- 문서–코드 수치 동기화 — `python3 scripts/verify_doc_sync.py --gate`: README.md 의 수치를 저장소 실물과 대조 — 저서 **16**종 **28**판(국문 **16** · 영문 **12**) · **2,751**쪽 · 권당 **50**코인 · 미리보기 **10**쪽 · Vitest **43**검사 · 마이그레이션 **1**개 · 상품 **5**종 · 전체본 **56**파일
